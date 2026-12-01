@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Time Hierarchy Theorem Explorer</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#1c2333;--mute:#5d667a;--line:#d6dbe6;--acc:#2f5bd2;--acc2:#e8eefc;--ok:#1b8a4b;--bad:#c0392b;--warn:#b7791f;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161f;--card:#1b2130;--ink:#e8ecf5;--mute:#9aa4ba;--line:#323b50;--acc:#7fa2ff;--acc2:#232d4a;--ok:#55c985;--bad:#ff7b6b;--warn:#e3b05a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161f;--card:#1b2130;--ink:#e8ecf5;--mute:#9aa4ba;--line:#323b50;--acc:#7fa2ff;--acc2:#232d4a;--ok:#55c985;--bad:#ff7b6b;--warn:#e3b05a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:1.5rem;margin:.2em 0 .1em}h2{font-size:1.15rem;margin:0 0 .5em}
+.sub{color:var(--mute);margin:0 0 14px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+nav button{flex:1 1 auto;padding:9px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.thm{background:var(--acc2);border-left:4px solid var(--acc);padding:10px 14px;border-radius:8px;margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+select,input[type=range]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+input[type=range]{padding:0;width:min(320px,100%)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+th{background:var(--acc2)}
+.verdict{padding:10px 14px;border-radius:8px;margin-top:10px;font-weight:600}
+.v-ok{background:rgba(27,138,75,.14);color:var(--ok)}.v-bad{background:rgba(192,57,43,.14);color:var(--bad)}
+.diag{outline:2px solid var(--acc);font-weight:700}.flip{color:var(--ok);font-weight:700}.to{color:var(--mute)}
+button.b{padding:8px 14px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;font:inherit;cursor:pointer}
+button.b.g{background:var(--card);color:var(--acc)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+.opt.right{border-color:var(--ok);background:rgba(27,138,75,.14)}.opt.wrong{border-color:var(--bad);background:rgba(192,57,43,.14)}
+.fb{color:var(--mute);font-size:.92rem;margin:4px 0 10px}
+.chip{display:inline-block;padding:2px 9px;border:1px solid var(--line);border-radius:999px;font-size:.85rem;margin:2px;color:var(--mute)}
+svg text{fill:var(--ink);font-family:inherit}
+.pane{display:none}.pane.on{display:block}
+.mute{color:var(--mute)}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+.flash{min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;border:2px solid var(--acc);border-radius:12px;cursor:pointer;background:var(--acc2)}
+@media print{nav,.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Time Hierarchy Theorem Explorer</h1>
+<p class="sub">More time lets a machine solve more problems. This page shows exactly when that is provable, why, and how it proves P ⊊ EXPTIME.</p>
+<nav role="tablist" id="tabs"></nav>
+
+<section class="pane on" id="p0">
+ <div class="card">
+  <h2>The theorem</h2>
+  <div class="thm"><b>Time Hierarchy Theorem (deterministic).</b> If f and g are time-constructible and f(n)·log f(n) = o(g(n)), then TIME(f(n)) ⊊ TIME(g(n)).</div>
+  <p><b>In words:</b> if g grows faster than f by more than a log factor, a machine given time g can solve a problem that no machine given time f can solve.</p>
+  <p class="mute">Time-constructible: a machine can compute f(n) in about f(n) steps, so it can use f(n) as a clock. o(g) means f·log f ÷ g → 0.</p>
+ </div>
+ <div class="card">
+  <h2>Try it: does the theorem apply to f and g?</h2>
+  <div class="row"><label>f(n) = <select id="f"></select></label><label>g(n) = <select id="g"></select></label></div>
+  <div class="scroll"><table id="tb"></table></div>
+  <div id="vd" class="verdict"></div>
+  <p class="mute">If the ratio does not shrink, the theorem simply says nothing for that pair. It does not mean the classes are equal.</p>
+ </div>
+ <div class="card">
+  <h2>What it gives us</h2>
+  <span class="chip">TIME(n²) ⊊ TIME(n³)</span><span class="chip">TIME(2ⁿ) ⊊ TIME(2ⁿ²)</span><span class="chip">P ⊊ EXPTIME</span>
+  <p>The same diagonal idea works for space (space hierarchy theorem, with no log factor), which gives NL ⊊ PSPACE together with Savitch’s theorem. The log factor in the time version comes from the cost of one machine simulating another.</p>
+ </div>
+</section>
+
+<section class="pane" id="p1">
+ <div class="card">
+  <h2>Why it is true: diagonalization with a clock</h2>
+  <p>Machine D gets input ⟨M⟩. It simulates M on ⟨M⟩ for at most B steps and answers the <b>opposite</b> of M. Row i below is machine M<sub>i</sub> (with its running time); the outlined diagonal cell is M<sub>i</sub> on its own code.</p>
+  <div class="row"><label>D’s step budget B = <b id="bv"></b> <input type="range" id="bs" min="0" max="4" value="1"></label></div>
+  <div class="scroll"><table id="dt"></table></div>
+  <p id="dmsg"></p>
+  <p>Choose the budget g so large that it covers the simulation of <i>every</i> machine that runs in time f. Then D beats all of them, so the language of D is in TIME(g) but not in TIME(f). The simulation costs a log factor, which is exactly the condition f·log f = o(g).</p>
+ </div>
+</section>
+
+<section class="pane" id="p2">
+ <div class="card">
+  <h2>Proof of P ⊊ EXPTIME, step by step</h2>
+  <svg viewBox="0 0 520 190" width="100%" role="img" aria-label="Nested classes P, TIME(2^n), EXPTIME and a language L">
+   <ellipse cx="260" cy="95" rx="250" ry="88" fill="none" stroke="currentColor" stroke-width="1.5" id="e3" style="color:var(--acc)"/>
+   <ellipse cx="240" cy="108" rx="150" ry="60" fill="none" stroke="currentColor" stroke-width="1.5" id="e2" style="color:var(--acc)"/>
+   <ellipse cx="190" cy="120" rx="75" ry="32" fill="none" stroke="currentColor" stroke-width="1.5" id="e1" style="color:var(--acc)"/>
+   <text x="260" y="30" text-anchor="middle" font-size="12">EXPTIME</text>
+   <text x="240" y="66" text-anchor="middle" font-size="12">TIME(2ⁿ)</text>
+   <text x="190" y="124" text-anchor="middle" font-size="13" font-weight="700">P</text>
+   <circle cx="345" cy="52" r="6" fill="var(--bad)" id="dot"/><text x="357" y="56" font-size="12" id="lt">L</text>
+  </svg>
+  <div id="pf"></div>
+  <div class="row"><button class="b g" id="pb">Back</button><button class="b" id="pn">Next step</button><button class="b g" id="pr">Restart</button><span class="mute" id="pc"></span></div>
+ </div>
+</section>
+
+<section class="pane" id="p3">
+ <div class="card"><h2>Quick check</h2><div id="qz"></div><p id="sc" class="verdict v-ok" style="display:none"></p><div class="row"><button class="b g" id="qr">Restart quiz</button></div></div>
+</section>
+<section class="pane" id="p4">
+ <div class="card"><h2>Hierarchy theorems at a glance</h2>
+  <div class="scroll"><table><tr><th>Theorem</th><th>Condition</th><th>Gives</th></tr>
+  <tr><td>Time (deterministic)</td><td>f·log f = o(g), both time-constructible</td><td>TIME(f) ⊊ TIME(g)</td></tr>
+  <tr><td>Space</td><td>f = o(g), both space-constructible</td><td>SPACE(f) ⊊ SPACE(g)</td></tr>
+  <tr><td>Time (non-deterministic)</td><td>f(n+1) = o(g(n))</td><td>NTIME(f) ⊊ NTIME(g)</td></tr></table></div>
+  <p><b>Consequences:</b> TIME(n²) ⊊ TIME(n³); P ⊊ EXPTIME; NP ⊊ NEXPTIME; NL ⊊ PSPACE (with Savitch).</p>
+  <p>Because L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE ⊆ EXPTIME and P ≠ EXPTIME, at least one inclusion between P and EXPTIME is strict. The theorem does not say which one.</p>
+ </div>
+ <div class="card"><h2>Glossary</h2>
+  <details><summary>TIME(t(n))</summary>Languages decided by a deterministic multi-tape Turing machine in at most c·t(n) steps, for some constant c.</details>
+  <details><summary>P and EXPTIME</summary>P = ∪ TIME(nᵏ) and EXPTIME = ∪ TIME(2^(nᵏ)), over all k ≥ 1.</details>
+  <details><summary>Time-constructible</summary>f(n) ≥ n log n and a machine can write f(n) in binary in O(f(n)) steps. This lets a machine run itself on a clock of f(n) steps.</details>
+  <details><summary>Little-o</summary>a(n) = o(b(n)) means a(n) ÷ b(n) → 0 as n → ∞.</details>
+  <details><summary>Diagonalization</summary>Build an object that differs from the i-th item of a list at the i-th position, so it cannot be anywhere on the list.</details>
+  <details><summary>Universal machine</summary>One machine that reads ⟨M, w⟩ and simulates M on w. Simulating t steps costs about t·log t on a fixed number of tapes, which is where the log factor comes from.</details>
+ </div>
+ <div class="card"><h2>Common mistakes</h2>
+  <details><summary>“The condition fails, so the classes are equal.”</summary>Wrong. The theorem is silent when the condition fails.</details>
+  <details><summary>“P ⊊ EXPTIME solves P vs NP.”</summary>No. NP lies between P and EXPTIME, and the theorem cannot tell where the strict step is.</details>
+  <details><summary>Forgetting time-constructibility.</summary>Without it D cannot build its own clock, and the proof breaks. Always check it for f and g.</details>
+  <details><summary>“L is a natural problem.”</summary>The language from the theorem is built by diagonalization, so it is artificial. Natural EXPTIME-complete problems exist and are separate results.</details>
+ </div>
+</section>
+
+<section class="pane" id="p5">
+ <div class="card noprint"><h2>Flashcards</h2>
+  <div class="flash" id="fc" tabindex="0" role="button" aria-label="Flashcard, press Enter to flip"></div>
+  <div class="row"><button class="b g" id="fp">Previous</button><button class="b" id="fn">Next</button><button class="b g" id="fs">Shuffle</button><span class="mute" id="fi"></span></div>
+ </div>
+ <div class="card"><h2>Summary: P ⊊ EXPTIME</h2>
+  <p><b>Theorem.</b> If f and g are time-constructible and f(n)·log f(n) = o(g(n)), then TIME(f) ⊊ TIME(g).</p>
+  <p><b>Idea.</b> A machine D runs M on ⟨M⟩ for at most g(n) steps (using a clock) and answers the opposite. So D differs from every machine that runs in time f. This is diagonalization with a clock. The log factor is the cost of simulating M.</p>
+  <p><b>Step A.</b> nᵏ ≤ 2ⁿ for n ≥ 4k², so P ⊆ TIME(2ⁿ) ⊆ EXPTIME.</p>
+  <p><b>Step B.</b> f = 2ⁿ and g = 2ⁿ² are time-constructible, and n·2ⁿ ÷ 2ⁿ² = n ÷ 2^(n²−n) ≤ n ÷ 2ⁿ → 0. So TIME(2ⁿ) ⊊ TIME(2ⁿ²).</p>
+  <p><b>Step C.</b> Take L ∈ TIME(2ⁿ²) \ TIME(2ⁿ). Then L ∈ EXPTIME, and L ∉ P because P ⊆ TIME(2ⁿ). Hence P ⊊ EXPTIME. ∎</p>
+  <p><b>Beyond.</b> Space version: f = o(g) gives SPACE(f) ⊊ SPACE(g), and with Savitch’s theorem NL ⊊ PSPACE. Non-deterministic version: NP ⊊ NEXPTIME.</p>
+  <div class="row noprint"><button class="b g" id="pt">Print or save as PDF</button></div>
+ </div>
+</section>
+</main>
+<script>
+(function(){
+var T=["Theorem & explore","Diagonalization","P ⊊ EXPTIME","Quiz","Beyond & glossary","Review"],tabs=document.getElementById("tabs");
+T.forEach(function(t,i){var b=document.createElement("button");b.textContent=t;b.setAttribute("role","tab");b.onclick=function(){show(i)};tabs.appendChild(b)});
+function show(i){[].forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j==i)});
+for(var j=0;j<6;j++)document.getElementById("p"+j).classList.toggle("on",j==i)}
+show(0);
+
+/* ---- Explorer ---- */
+var F={n:["n",function(n){return Math.log2(n)}],nlogn:["n log n",function(n){return Math.log2(n)+Math.log2(Math.log2(n))}],
+n2:["n²",function(n){return 2*Math.log2(n)}],n3:["n³",function(n){return 3*Math.log2(n)}],
+e1:["2ⁿ",function(n){return n}],e2:["4ⁿ",function(n){return 2*n}],e3:["2ⁿ²",function(n){return n*n}]};
+var fs=document.getElementById("f"),gs=document.getElementById("g");
+for(var k in F){[fs,gs].forEach(function(s){var o=document.createElement("option");o.value=k;o.textContent=F[k][0];s.appendChild(o)})}
+fs.value="n2";gs.value="n3";
+var N=[10,100,1000,10000,100000];
+function fmt(x){if(x<-30)return "≈ 0 (2^"+x.toFixed(0)+")";var v=Math.pow(2,x);return v>=1e4?v.toExponential(1):v.toPrecision(3)}
+function upd(){var f=fs.value,g=gs.value,ds=N.map(function(n){var a=F[f][1](n);return a+Math.log2(a)-F[g][1](n)});
+var h="<tr><th>n</th>"+N.map(function(n){return "<th>"+n+"</th>"}).join("")+"</tr><tr><th>f·log f ÷ g</th>"+ds.map(function(d){return "<td>"+fmt(d)+"</td>"}).join("")+"</tr>";
+document.getElementById("tb").innerHTML=h;
+var dec=ds.every(function(v,i){return i==0||v<ds[i-1]-1e-9}),ok=dec&&ds[4]<-1,v=document.getElementById("vd");
+v.className="verdict "+(ok?"v-ok":"v-bad");
+v.textContent=ok?"✓ The ratio shrinks toward 0, so the theorem gives TIME("+F[f][0]+") ⊊ TIME("+F[g][0]+")."
+ :"✗ The ratio does not shrink to 0, so the theorem does not separate TIME("+F[f][0]+") from TIME("+F[g][0]+")."}
+fs.onchange=gs.onchange=upd;upd();
+
+/* ---- Diagonalization ---- */
+var S=[20,50,120,300,900,5000],B=[10,50,300,1000,10000],A="ARRAARARRAARRARAAARRAARARRAARAAARRAR".split("");
+var bs=document.getElementById("bs");
+function dd(){var b=B[bs.value],c=0;document.getElementById("bv").textContent=b+" steps";
+var h="<tr><th>machine (time)</th>"+S.map(function(_,j){return "<th>⟨M"+(j+1)+"⟩</th>"}).join("")+"</tr>";
+S.forEach(function(s,i){h+="<tr><th>M"+(i+1)+" ("+s+")</th>"+S.map(function(_,j){return "<td"+(i==j?" class=\"diag\"":"")+">"+A[(i*6+j)%36]+"</td>"}).join("")+"</tr>"});
+h+="<tr><th>D (budget "+b+")</th>"+S.map(function(s,j){if(s<=b){c++;return "<td class=\"flip\">"+(A[(j*6+j)%36]=="A"?"R":"A")+"</td>"}return "<td class=\"to\">⏱ too slow</td>"}).join("")+"</tr>";
+document.getElementById("dt").innerHTML=h;
+document.getElementById("dmsg").innerHTML="D differs from <b>"+c+" of 6</b> machines on their own codes (A = accept, R = reject). "+(c==6?"D escapes every machine here, so no machine in this list decides D’s language.":"The slower machines run past the budget, so D cannot flip them yet. Raise the budget.")}
+bs.oninput=dd;dd();
+
+/* ---- Proof stepper ---- */
+var P=[
+["Goal","Show that P ≠ EXPTIME, i.e. find a language in EXPTIME that is not in P. (P ⊆ EXPTIME is easy; the work is strictness.)",""],
+["Step A: P ⊆ TIME(2ⁿ) ⊆ EXPTIME","A polynomial nᵏ is at most 2ⁿ for large n (for example when n ≥ 4k²). So every polynomial-time language runs in O(2ⁿ) time. And 2ⁿ is 2^(n¹), so TIME(2ⁿ) ⊆ EXPTIME.","e1"],
+["Step B: apply the theorem","Take f = 2ⁿ and g = 2ⁿ². Both are time-constructible. And f·log f = n·2ⁿ, so (n·2ⁿ) ÷ 2ⁿ² = n ÷ 2^(n²−n) ≤ n ÷ 2ⁿ → 0. Hence TIME(2ⁿ) ⊊ TIME(2ⁿ²).","e2"],
+["Step C: conclude","Pick L in TIME(2ⁿ²) but not in TIME(2ⁿ). L ∈ EXPTIME (since 2ⁿ² = 2^(n²)). L ∉ P (since P ⊆ TIME(2ⁿ)). Together with Step A: P ⊊ EXPTIME. ∎","e3"]];
+var pi=0;
+function ps(){var s=P[pi];document.getElementById("pf").innerHTML="<div class=\"thm\"><b>"+s[0]+"</b><br>"+s[1]+"</div>";
+document.getElementById("pc").textContent=(pi+1)+" / "+P.length;
+["e1","e2","e3"].forEach(function(id){document.getElementById(id).style.strokeWidth=(s[2]==id||(pi==3))?3.5:1.5;document.getElementById(id).style.opacity=(pi==0||s[2]==id||pi==3)?1:.45});
+document.getElementById("dot").style.opacity=pi==3?1:.15;document.getElementById("lt").style.opacity=pi==3?1:.15}
+document.getElementById("pn").onclick=function(){if(pi<P.length-1){pi++;ps()}};
+document.getElementById("pb").onclick=function(){if(pi>0){pi--;ps()}};document.getElementById("pr").onclick=function(){pi=0;ps()};ps();
+
+/* ---- Quiz ---- */
+var Q=[
+["For which pair does the theorem NOT directly give a separation?",["TIME(n²) and TIME(n³)","TIME(2ⁿ) and TIME(2ⁿ²)","TIME(n) and TIME(n log n)","TIME(n) and TIME(n²)"],2,"With f = n and g = n log n, f·log f = n log n, which equals g. The ratio is 1, not 0, so the condition fails."],
+["Why does the theorem need the log f factor?",["Machines must be non-deterministic","One machine simulating another costs a log factor","The clock needs log n tape cells","It is needed only for space"],1,"D must simulate M step by step, and the simulation overhead is about a log factor."],
+["Why is P ⊆ TIME(2ⁿ)?",["Because P = EXPTIME","Because nᵏ ≤ 2ⁿ for all large n","Because 2ⁿ is a polynomial","Because P ⊆ NP"],1,"Exponential growth beats every fixed polynomial, so an O(nᵏ) machine also runs in O(2ⁿ)."],
+["What proof technique is hidden inside the theorem?",["Reduction","Induction on n","Diagonalization","Counting arguments"],2,"D does the opposite of M on ⟨M⟩, exactly as in the proof that A_TM is undecidable, but with a clock."],
+["How does the space hierarchy theorem differ from the time version?",["It needs a log factor too","It needs only f(n) = o(g(n)), with no log factor","It works only for non-deterministic machines","It needs g to be polynomial"],1,"Simulating a machine does not cost extra space beyond a constant factor, so f = o(g) is enough."],
+["Which facts together give NL ⊊ PSPACE?",["Space hierarchy and Savitch’s theorem","Time hierarchy and Cook’s theorem","Rice’s theorem and diagonalization","P ⊆ NP and NP ⊆ PSPACE"],0,"NL ⊆ SPACE(log² n) by Savitch, and SPACE(log² n) ⊊ SPACE(n) ⊆ PSPACE by the space hierarchy theorem."],
+["If f·log f is NOT o(g), what can we conclude?",["The classes are equal","g is not time-constructible","Nothing: the theorem is silent for that pair","TIME(g) ⊊ TIME(f)"],2,"The theorem is a one-way tool: it proves separations when its condition holds and says nothing otherwise."],
+["Does P ⊊ EXPTIME tell us whether P = NP?",["Yes, P ≠ NP","Yes, P = NP","No: NP sits between them, and P vs NP stays open","Only if NP = EXPTIME"],2,"We know P ⊆ NP ⊆ EXPTIME and P ≠ EXPTIME, so at least one inclusion is strict, but we do not know which."]];
+var qz=document.getElementById("qz"),got=0,done=0;
+function build(){qz.innerHTML="";got=0;done=0;document.getElementById("sc").style.display="none";Q.forEach(function(q,qi){var d=document.createElement("div");d.innerHTML="<p><b>"+(qi+1)+".</b> "+q[0]+"</p>";var fb=document.createElement("div");fb.className="fb";
+q[1].forEach(function(o,oi){var b=document.createElement("button");b.className="opt";b.textContent=o;
+b.onclick=function(){if(d.dataset.a)return;d.dataset.a=1;done++;var ok=oi==q[2];if(ok)got++;b.classList.add(ok?"right":"wrong");
+if(!ok)d.querySelectorAll(".opt")[q[2]].classList.add("right");fb.textContent=(ok?"Correct. ":"Not quite. ")+q[3];
+if(done==Q.length){var s=document.getElementById("sc");s.style.display="block";s.textContent="Score: "+got+" / "+Q.length}};d.appendChild(b)});
+d.appendChild(fb);qz.appendChild(d)})}
+build();document.getElementById("qr").onclick=build;
+
+/* ---- Flashcards ---- */
+var C=[["State the Time Hierarchy Theorem.","f, g time-constructible and f\u00b7log f = o(g) \u21d2 TIME(f) \u228a TIME(g)."],["What is time-constructible?","f(n) can be written in binary in O(f(n)) steps (f(n) \u2265 n log n), so a machine can use it as a clock."],["What does a(n) = o(b(n)) mean?","a(n) \u00f7 b(n) \u2192 0."],["Why the log factor?","A universal machine simulates t steps in about t\u00b7log t steps."],["What does D do on input \u27e8M\u27e9?","Simulates M on \u27e8M\u27e9 within the clock and answers the opposite."],["Why is P \u2286 TIME(2\u207f)?","n\u1d4f \u2264 2\u207f for n \u2265 4k\u00b2, and constants absorb the small n."],["Why is L \u2209 P in the proof?","L \u2209 TIME(2\u207f) and P \u2286 TIME(2\u207f)."],["Why is L \u2208 EXPTIME?","L \u2208 TIME(2\u207f\u00b2) = TIME(2^(n\u00b2)), of the form 2^(n\u1d4f) with k = 2."],["State the space hierarchy theorem.","f = o(g), both space-constructible \u21d2 SPACE(f) \u228a SPACE(g)."],["How do we get NL \u228a PSPACE?","NL \u2286 SPACE(log\u00b2 n) (Savitch) \u228a SPACE(n) \u2286 PSPACE."]],ci=0,fl=false,$=function(i){return document.getElementById(i)};
+function fd(){$("fc").textContent=fl?C[ci][1]:C[ci][0];$("fi").textContent=(ci+1)+" / "+C.length+(fl?" (answer)":" (question)")}
+$("fc").onclick=function(){fl=!fl;fd()};$("fc").onkeydown=function(e){if(e.key=="Enter"||e.key==" "){e.preventDefault();fl=!fl;fd()}};
+$("fn").onclick=function(){ci=(ci+1)%C.length;fl=false;fd()};$("fp").onclick=function(){ci=(ci+C.length-1)%C.length;fl=false;fd()};
+$("fs").onclick=function(){for(var i=C.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=C[i];C[i]=C[j];C[j]=t}ci=0;fl=false;fd()};fd();
+$("pt").onclick=function(){try{window.print()}catch(e){}};
+})();
+</script>
+</body>
+</html>
